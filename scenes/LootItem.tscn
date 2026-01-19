@@ -1,0 +1,123 @@
+[gd_scene load_steps=5 format=3 uid="uid://loot_item_scene"]
+
+[sub_resource type="GDScript" id="GDScript_1"]
+script/source = "extends Area3D
+class_name LootItem
+
+enum LootType { WEAPON, AMMO, WOOD, STONE, METAL }
+
+@export var loot_type: LootType = LootType.WEAPON
+@export var weapon_resource: Resource  # WeaponDef
+@export var ammo_amount: int = 30
+@export var material_amount: int = 30
+
+@onready var mesh: MeshInstance3D = $MeshInstance3D
+@onready var label: Label3D = $Label3D
+
+var bob_time: float = 0.0
+var bob_height: float = 0.2
+var bob_speed: float = 2.0
+var initial_y: float
+
+
+func _ready() -> void:
+	initial_y = position.y
+	body_entered.connect(_on_body_entered)
+	_update_appearance()
+
+
+func _process(delta: float) -> void:
+	# Bob up and down
+	bob_time += delta * bob_speed
+	mesh.position.y = sin(bob_time) * bob_height
+
+	# Rotate slowly
+	mesh.rotation.y += delta
+
+
+func _update_appearance() -> void:
+	var material: StandardMaterial3D = mesh.get_surface_override_material(0) as StandardMaterial3D
+	if not material:
+		material = StandardMaterial3D.new()
+		mesh.set_surface_override_material(0, material)
+
+	match loot_type:
+		LootType.WEAPON:
+			material.albedo_color = Color(0.9, 0.7, 0.1, 1)  # Gold
+			label.text = \"RIFLE\"
+		LootType.AMMO:
+			material.albedo_color = Color(0.3, 0.8, 0.3, 1)  # Green
+			label.text = \"AMMO\\n+%d\" % ammo_amount
+		LootType.WOOD:
+			material.albedo_color = Color(0.6, 0.4, 0.2, 1)  # Brown
+			label.text = \"WOOD\\n+%d\" % material_amount
+		LootType.STONE:
+			material.albedo_color = Color(0.5, 0.5, 0.5, 1)  # Gray
+			label.text = \"STONE\\n+%d\" % material_amount
+		LootType.METAL:
+			material.albedo_color = Color(0.7, 0.7, 0.8, 1)  # Silver
+			label.text = \"METAL\\n+%d\" % material_amount
+
+
+func _on_body_entered(body: Node3D) -> void:
+	if body is PlayerView:
+		var player: PlayerView = body as PlayerView
+		var picked_up: bool = false
+
+		match loot_type:
+			LootType.WEAPON:
+				if weapon_resource:
+					var inv_system: InventorySystem = GameManager.inventory_system
+					if inv_system:
+						picked_up = inv_system.pickup_weapon(player.player_id, weapon_resource)
+			LootType.AMMO:
+				var inv_system: InventorySystem = GameManager.inventory_system
+				if inv_system:
+					picked_up = inv_system.pickup_ammo(player.player_id, ammo_amount)
+			LootType.WOOD:
+				var inv_system: InventorySystem = GameManager.inventory_system
+				if inv_system:
+					picked_up = inv_system.pickup_materials(player.player_id, \"wood\", material_amount) > 0
+			LootType.STONE:
+				var inv_system: InventorySystem = GameManager.inventory_system
+				if inv_system:
+					picked_up = inv_system.pickup_materials(player.player_id, \"stone\", material_amount) > 0
+			LootType.METAL:
+				var inv_system: InventorySystem = GameManager.inventory_system
+				if inv_system:
+					picked_up = inv_system.pickup_materials(player.player_id, \"metal\", material_amount) > 0
+
+		if picked_up:
+			queue_free()
+"
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_1"]
+radius = 1.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+albedo_color = Color(0.9, 0.7, 0.1, 1)
+emission_enabled = true
+emission = Color(0.9, 0.7, 0.1, 1)
+emission_energy_multiplier = 0.3
+
+[node name="LootItem" type="Area3D"]
+collision_layer = 4
+collision_mask = 1
+script = SubResource("GDScript_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("BoxMesh_1")
+surface_material_override/0 = SubResource("StandardMaterial3D_1")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+billboard = 1
+text = "RIFLE"
+font_size = 32

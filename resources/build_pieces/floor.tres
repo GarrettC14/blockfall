@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildPieceDef" load_steps=2 format=3 uid="uid://floor_piece"]
+
+[ext_resource type="Script" path="res://scripts/core/models/build_piece_def.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+piece_id = "floor"
+display_name = "Floor"
+piece_type = 1
+grid_size = Vector3(4, 0.2, 4)
+collision_size = Vector3(4, 0.2, 4)
+max_health = 150.0
+material_type = "wood"
+material_cost = 10
+snap_to_grid = true
+can_rotate = true
+rotation_snap = 90.0

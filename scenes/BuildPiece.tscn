@@ -1,0 +1,109 @@
+[gd_scene load_steps=6 format=3 uid="uid://build_piece_scene"]
+
+[sub_resource type="GDScript" id="GDScript_1"]
+script/source = "extends StaticBody3D
+class_name BuildPiece
+
+@export var piece_type: String = \"wall\"
+@export var max_health: float = 150.0
+
+var current_health: float
+
+@onready var wall_mesh: MeshInstance3D = $WallMesh
+@onready var floor_mesh: MeshInstance3D = $FloorMesh
+@onready var ramp_mesh: MeshInstance3D = $RampMesh
+@onready var wall_collision: CollisionShape3D = $WallCollision
+@onready var floor_collision: CollisionShape3D = $FloorCollision
+@onready var ramp_collision: CollisionShape3D = $RampCollision
+
+
+func _ready() -> void:
+	current_health = max_health
+	_setup_piece()
+
+
+func setup(type: String, health: float = 150.0) -> void:
+	piece_type = type
+	max_health = health
+	current_health = health
+	_setup_piece()
+
+
+func _setup_piece() -> void:
+	# Hide all meshes and collisions first
+	wall_mesh.visible = false
+	floor_mesh.visible = false
+	ramp_mesh.visible = false
+	wall_collision.disabled = true
+	floor_collision.disabled = true
+	ramp_collision.disabled = true
+
+	# Enable the correct one
+	match piece_type:
+		\"wall\":
+			wall_mesh.visible = true
+			wall_collision.disabled = false
+		\"floor\":
+			floor_mesh.visible = true
+			floor_collision.disabled = false
+		\"ramp\":
+			ramp_mesh.visible = true
+			ramp_collision.disabled = false
+
+
+func take_damage(damage: float, attacker_id: int = -1) -> void:
+	current_health = maxf(0.0, current_health - damage)
+
+	if current_health <= 0:
+		queue_free()
+"
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+size = Vector3(4, 4, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(4, 0.2, 4)
+
+[sub_resource type="PrismMesh" id="PrismMesh_ramp"]
+size = Vector3(4, 4, 4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
+albedo_color = Color(0.6, 0.45, 0.25, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+size = Vector3(4, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(4, 0.2, 4)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ramp"]
+points = PackedVector3Array(-2, -2, -2, -2, -2, 2, 2, -2, -2, 2, -2, 2, -2, 2, -2, -2, 2, 2, 2, -2, 2)
+
+[node name="BuildPiece" type="StaticBody3D"]
+collision_layer = 2
+script = SubResource("GDScript_1")
+
+[node name="WallMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_wall")
+surface_material_override/0 = SubResource("StandardMaterial3D_wood")
+
+[node name="FloorMesh" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("BoxMesh_floor")
+surface_material_override/0 = SubResource("StandardMaterial3D_wood")
+
+[node name="RampMesh" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("PrismMesh_ramp")
+surface_material_override/0 = SubResource("StandardMaterial3D_wood")
+
+[node name="WallCollision" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_wall")
+
+[node name="FloorCollision" type="CollisionShape3D" parent="."]
+disabled = true
+shape = SubResource("BoxShape3D_floor")
+
+[node name="RampCollision" type="CollisionShape3D" parent="."]
+disabled = true
+shape = SubResource("ConvexPolygonShape3D_ramp")

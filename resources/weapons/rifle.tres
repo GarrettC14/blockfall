@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=2 format=3 uid="uid://rifle_weapon"]
+
+[ext_resource type="Script" path="res://scripts/core/models/weapon_def.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = "rifle"
+display_name = "Assault Rifle"
+damage = 25.0
+headshot_multiplier = 2.0
+falloff_start = 30.0
+falloff_end = 80.0
+min_damage_multiplier = 0.5
+fire_rate = 10.0
+is_automatic = true
+base_spread = 0.02
+max_spread = 0.08
+spread_increase = 0.01
+spread_recovery = 0.15
+recoil_vertical = 0.02
+recoil_horizontal = 0.01
+magazine_size = 30
+max_reserve = 90
+reload_time = 2.0
+max_range = 200.0

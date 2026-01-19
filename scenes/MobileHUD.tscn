@@ -1,0 +1,160 @@
+[gd_scene load_steps=3 format=3 uid="uid://mobile_hud_scene"]
+
+[ext_resource type="Script" path="res://scripts/presentation/mobile_hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_joystick_base"]
+bg_color = Color(0.2, 0.2, 0.2, 0.5)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+
+[node name="MobileHUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="LeftJoystick" type="Control" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -200.0
+offset_right = 200.0
+offset_bottom = -40.0
+
+[node name="Base" type="Panel" parent="LeftJoystick"]
+custom_minimum_size = Vector2(160, 160)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Knob" type="Panel" parent="LeftJoystick"]
+custom_minimum_size = Vector2(70, 70)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -35.0
+offset_top = -35.0
+offset_right = 35.0
+offset_bottom = 35.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RightJoystick" type="Control" parent="."]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -200.0
+offset_right = -40.0
+offset_bottom = -40.0
+
+[node name="Base" type="Panel" parent="RightJoystick"]
+custom_minimum_size = Vector2(160, 160)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Knob" type="Panel" parent="RightJoystick"]
+custom_minimum_size = Vector2(70, 70)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -35.0
+offset_top = -35.0
+offset_right = 35.0
+offset_bottom = 35.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Buttons" type="Control" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 40.0
+offset_right = -40.0
+offset_bottom = 300.0
+
+[node name="JumpButton" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(80, 80)
+offset_left = 0.0
+offset_top = 160.0
+offset_right = 80.0
+offset_bottom = 240.0
+text = "JUMP"
+
+[node name="FireButton" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(80, 80)
+offset_left = 100.0
+offset_top = 80.0
+offset_right = 180.0
+offset_bottom = 160.0
+text = "FIRE"
+
+[node name="BuildButton" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(80, 80)
+offset_left = 100.0
+offset_top = 0.0
+offset_right = 180.0
+offset_bottom = 80.0
+text = "BUILD"
+
+[node name="InteractButton" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(80, 80)
+offset_left = 0.0
+offset_top = 80.0
+offset_right = 80.0
+offset_bottom = 160.0
+text = "USE"
+
+[node name="PlaceButton" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(80, 80)
+offset_left = 100.0
+offset_top = 80.0
+offset_right = 180.0
+offset_bottom = 160.0
+visible = false
+text = "PLACE"
+
+[node name="NextPieceButton" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(80, 80)
+offset_left = 180.0
+offset_top = 0.0
+offset_right = 260.0
+offset_bottom = 80.0
+visible = false
+text = "NEXT"
+
+[node name="Counters" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 400.0
+offset_bottom = 140.0
+
+[node name="AmmoLabel" type="Label" parent="Counters"]
+offset_right = 200.0
+offset_bottom = 30.0
+text = "Ammo: 30/30"
+
+[node name="MaterialsLabel" type="Label" parent="Counters"]
+offset_top = 35.0
+offset_right = 300.0
+offset_bottom = 65.0
+text = "Wood: 0 | Stone: 0 | Metal: 0"
+
+[node name="ModeLabel" type="Label" parent="Counters"]
+offset_top = 70.0
+offset_right = 200.0
+offset_bottom = 100.0
+text = "COMBAT MODE"

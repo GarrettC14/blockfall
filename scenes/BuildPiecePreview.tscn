@@ -1,0 +1,106 @@
+[gd_scene load_steps=6 format=3 uid="uid://build_preview_scene"]
+
+[sub_resource type="GDScript" id="GDScript_1"]
+script/source = "extends Node3D
+class_name BuildPiecePreview
+
+@onready var wall_mesh: MeshInstance3D = $WallMesh
+@onready var floor_mesh: MeshInstance3D = $FloorMesh
+@onready var ramp_mesh: MeshInstance3D = $RampMesh
+
+var valid_material: StandardMaterial3D
+var invalid_material: StandardMaterial3D
+
+var current_piece_type: String = \"wall\"
+var is_valid: bool = false
+
+
+func _ready() -> void:
+	# Create materials
+	valid_material = StandardMaterial3D.new()
+	valid_material.albedo_color = Color(0.2, 0.8, 0.2, 0.5)
+	valid_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	invalid_material = StandardMaterial3D.new()
+	invalid_material.albedo_color = Color(0.8, 0.2, 0.2, 0.5)
+	invalid_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	# Connect to EventBus
+	EventBus.build_piece_selected.connect(_on_piece_selected)
+	EventBus.build_preview_updated.connect(_on_preview_updated)
+	EventBus.build_mode_entered.connect(_on_build_mode_entered)
+	EventBus.build_mode_exited.connect(_on_build_mode_exited)
+
+	# Hide initially
+	visible = false
+	_update_mesh_visibility()
+
+
+func _on_build_mode_entered(player_id: int) -> void:
+	visible = true
+
+
+func _on_build_mode_exited(player_id: int) -> void:
+	visible = false
+
+
+func _on_piece_selected(player_id: int, piece_type: String) -> void:
+	current_piece_type = piece_type
+	_update_mesh_visibility()
+
+
+func _on_preview_updated(pos: Vector3, rot: float, valid: bool) -> void:
+	global_position = pos
+	rotation.y = rot
+	is_valid = valid
+	_update_material()
+
+
+func _update_mesh_visibility() -> void:
+	wall_mesh.visible = current_piece_type == \"wall\"
+	floor_mesh.visible = current_piece_type == \"floor\"
+	ramp_mesh.visible = current_piece_type == \"ramp\"
+	_update_material()
+
+
+func _update_material() -> void:
+	var material: StandardMaterial3D = valid_material if is_valid else invalid_material
+
+	if wall_mesh.visible:
+		wall_mesh.material_override = material
+	if floor_mesh.visible:
+		floor_mesh.material_override = material
+	if ramp_mesh.visible:
+		ramp_mesh.material_override = material
+"
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+size = Vector3(4, 4, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(4, 0.2, 4)
+
+[sub_resource type="PrismMesh" id="PrismMesh_ramp"]
+size = Vector3(4, 4, 4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_preview"]
+albedo_color = Color(0.2, 0.8, 0.2, 0.5)
+transparency = 1
+
+[node name="BuildPiecePreview" type="Node3D"]
+script = SubResource("GDScript_1")
+
+[node name="WallMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_wall")
+surface_material_override/0 = SubResource("StandardMaterial3D_preview")
+
+[node name="FloorMesh" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("BoxMesh_floor")
+surface_material_override/0 = SubResource("StandardMaterial3D_preview")
+
+[node name="RampMesh" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("PrismMesh_ramp")
+surface_material_override/0 = SubResource("StandardMaterial3D_preview")

@@ -1,0 +1,126 @@
+[gd_scene load_steps=10 format=3 uid="uid://dx4rui4tmrg3q"]
+
+[ext_resource type="PackedScene" path="res://scenes/World.tscn" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/MobileHUD.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/BuildPiecePreview.tscn" id="4_preview"]
+[ext_resource type="Script" uid="uid://ggqovfvabqs0" path="res://scripts/presentation/player_controller.gd" id="5_controller"]
+[ext_resource type="Resource" path="res://resources/build_pieces/wall.tres" id="6_wall"]
+[ext_resource type="Resource" path="res://resources/build_pieces/floor.tres" id="7_floor"]
+[ext_resource type="Resource" path="res://resources/build_pieces/ramp.tres" id="8_ramp"]
+
+[sub_resource type="GDScript" id="GDScript_main"]
+script/source = "extends Node3D
+## Main game scene - wires all systems together
+
+@onready var world: Node3D = $World
+@onready var player: CharacterBody3D = $Player
+@onready var mobile_hud: CanvasLayer = $MobileHUD
+@onready var player_controller: Node = $PlayerController
+@onready var build_preview: Node3D = $BuildPiecePreview
+
+# Core systems (non-Node)
+var weapon_system: WeaponSystem
+var building_system: BuildingSystem
+var inventory_system: InventorySystem
+
+# Build piece definitions
+@export var wall_piece: BuildPieceDef
+@export var floor_piece: BuildPieceDef
+@export var ramp_piece: BuildPieceDef
+
+
+func _ready() -> void:
+	# Wait for autoloads to be ready
+	await get_tree().process_frame
+
+	_initialize_systems()
+	_connect_signals()
+
+	# Start the game
+	GameManager.start_game()
+
+
+func _initialize_systems() -> void:
+	var simulation: GameSimulation = player.game_simulation
+
+	# Create inventory system
+	inventory_system = InventorySystem.new(simulation)
+	inventory_system.create_inventory(player.player_id)
+	simulation.set_inventory_system(inventory_system)
+	GameManager.inventory_system = inventory_system
+
+	# Create weapon system
+	weapon_system = WeaponSystem.new(simulation)
+	simulation.set_weapon_system(weapon_system)
+	GameManager.weapon_system = weapon_system
+
+	# Create building system
+	building_system = BuildingSystem.new(simulation)
+	building_system.set_inventory_system(inventory_system)
+	simulation.set_building_system(building_system)
+	GameManager.building_system = building_system
+
+	# Register build pieces
+	if wall_piece:
+		building_system.register_build_piece(wall_piece)
+	if floor_piece:
+		building_system.register_build_piece(floor_piece)
+	if ramp_piece:
+		building_system.register_build_piece(ramp_piece)
+
+	# Setup player controller
+	player_controller.player_view = player
+	player_controller.mobile_hud = mobile_hud
+
+
+func _connect_signals() -> void:
+	EventBus.build_piece_placed.connect(_on_build_piece_placed)
+
+
+func _physics_process(delta: float) -> void:
+	# Update weapon system (spread recovery)
+	if weapon_system:
+		weapon_system.update(delta)
+
+	# Update building preview
+	if building_system and building_system.is_building(player.player_id):
+		var look_origin: Vector3 = player.global_position + Vector3(0, 1.5, 0)
+		var look_dir: Vector3 = player.get_look_direction()
+		building_system.update_preview(player.player_id, look_origin, look_dir)
+
+	# Set physics space for weapon hitscan
+	if weapon_system and not weapon_system.physics_space:
+		weapon_system.set_physics_space(get_world_3d().direct_space_state)
+
+
+func _on_build_piece_placed(player_id: int, piece_type: String, position: Vector3, rotation: float) -> void:
+	# Spawn the actual build piece
+	var build_piece_scene: PackedScene = preload(\"res://scenes/BuildPiece.tscn\")
+	var piece: Node3D = build_piece_scene.instantiate() as Node3D
+
+	piece.global_position = position
+	piece.rotation.y = rotation
+
+	if piece.has_method(\"setup\"):
+		piece.setup(piece_type)
+
+	world.add_child(piece)
+"
+
+[node name="Main" type="Node3D"]
+script = SubResource("GDScript_main")
+wall_piece = ExtResource("6_wall")
+floor_piece = ExtResource("7_floor")
+ramp_piece = ExtResource("8_ramp")
+
+[node name="World" parent="." instance=ExtResource("1_world")]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="MobileHUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="BuildPiecePreview" parent="." instance=ExtResource("4_preview")]
+
+[node name="PlayerController" type="Node" parent="."]
+script = ExtResource("5_controller")

@@ -1,0 +1,85 @@
+[gd_scene load_steps=4 format=3 uid="uid://target_dummy_scene"]
+
+[sub_resource type="GDScript" id="GDScript_1"]
+script/source = "extends StaticBody3D
+class_name TargetDummy
+
+@export var max_health: float = 100.0
+var current_health: float
+
+@onready var mesh: MeshInstance3D = $MeshInstance3D
+@onready var health_label: Label3D = $HealthLabel
+
+var base_color: Color = Color(0.8, 0.2, 0.2, 1.0)
+var hit_color: Color = Color(1.0, 1.0, 1.0, 1.0)
+var hit_flash_duration: float = 0.1
+var hit_timer: float = 0.0
+
+
+func _ready() -> void:
+	current_health = max_health
+	_update_health_display()
+
+
+func _process(delta: float) -> void:
+	if hit_timer > 0:
+		hit_timer -= delta
+		if hit_timer <= 0:
+			_set_color(base_color)
+
+
+func take_damage(damage: float, attacker_id: int = -1) -> void:
+	current_health = maxf(0.0, current_health - damage)
+	_update_health_display()
+
+	# Flash white on hit
+	_set_color(hit_color)
+	hit_timer = hit_flash_duration
+
+	if current_health <= 0:
+		_on_destroyed()
+
+
+func _update_health_display() -> void:
+	if health_label:
+		health_label.text = str(int(current_health))
+
+
+func _set_color(color: Color) -> void:
+	var material: StandardMaterial3D = mesh.get_surface_override_material(0) as StandardMaterial3D
+	if material:
+		material.albedo_color = color
+
+
+func _on_destroyed() -> void:
+	# Reset after short delay
+	await get_tree().create_timer(1.0).timeout
+	current_health = max_health
+	_update_health_display()
+"
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(1, 2, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(1, 2, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+albedo_color = Color(0.8, 0.2, 0.2, 1)
+
+[node name="TargetDummy" type="StaticBody3D"]
+script = SubResource("GDScript_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("BoxMesh_1")
+surface_material_override/0 = SubResource("StandardMaterial3D_1")
+
+[node name="HealthLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+text = "100"
+font_size = 48
